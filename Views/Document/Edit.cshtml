@@ -1,0 +1,103 @@
+@model DocumentEditVm
+
+<div class="container mt-4">
+
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-primary text-white rounded-top-4">
+            <h4 class="mb-0">
+                <i class="bi bi-pencil-square"></i> Edit Document #@Model.Id
+            </h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TrackingNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="TrackingNumber" class="form-control shadow-sm" />
+                        <span asp-validation-for="TrackingNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Department" class="form-label fw-semibold"></label>
+                        <input asp-for="Department" class="form-control shadow-sm" />
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DocumentType" class="form-label fw-semibold"></label>
+                        <select asp-for="DocumentType"
+                                class="form-select shadow-sm"
+                                asp-items="Html.GetEnumSelectList<Management.Models.DocumentTypeSchema>()">
+                        </select>
+                        <span asp-validation-for="DocumentType" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Employee" class="form-label fw-semibold"></label>
+                        <input asp-for="Employee" class="form-control shadow-sm" />
+                        <span asp-validation-for="Employee" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Approval" class="form-label fw-semibold"></label>
+                        <select asp-for="Approval"
+                                class="form-select shadow-sm"
+                                asp-items="Html.GetEnumSelectList<Management.Models.ApprovalSchema>()">
+                        </select>
+                        <span asp-validation-for="Approval" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ReceivedBy" class="form-label fw-semibold"></label>
+                        <input asp-for="ReceivedBy" class="form-control shadow-sm" />
+                        <span asp-validation-for="ReceivedBy" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label asp-for="DocumentDetails" class="form-label fw-semibold"></label>
+                        <input asp-for="DocumentDetails" class="form-control shadow-sm" />
+                        <span asp-validation-for="DocumentDetails" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Status" class="form-label fw-semibold"></label>
+                        <input asp-for="Status" class="form-control shadow-sm" />
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label asp-for="Remarks" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Remarks" class="form-control shadow-sm" rows="3"></textarea>
+                        <span asp-validation-for="Remarks" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+                    <a href="/Document" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

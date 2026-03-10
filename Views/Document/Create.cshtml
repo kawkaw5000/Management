@@ -1,0 +1,51 @@
+﻿@model Management.Models.ViewModels.CreateDocumentViewModel
+
+@{
+    ViewData["Title"] = "Create Document";
+}
+
+<div class="container my-5 d-flex justify-content-center">
+    <div class="card shadow-sm" style="width: 400px;">
+        <div class="card-header bg-primary text-warning text-center">
+            <h3 class="mb-0">Create Document</h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label asp-for="Department" class="form-label">Department</label>
+                    <input asp-for="Department" class="form-control" />
+                    <span asp-validation-for="Department" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DocumentType" class="form-label">Document Type</label>
+                    <select asp-for="DocumentType"
+                        class="form-select"
+                        asp-items="Html.GetEnumSelectList<Management.Models.DocumentTypeSchema>()">
+                    </select>
+                    <span asp-validation-for="DocumentType" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Employee" class="form-label">Employee</label>
+                    <input asp-for="Employee" class="form-control" />
+                    <span asp-validation-for="Employee" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Approval" class="form-label">Approval</label>
+                    <select asp-for="Approval"
+                        class="form-select"
+                        asp-items="Html.GetEnumSelectList<Management.Models.ApprovalSchema>()">
+                    </select>
+                    <span asp-validation-for="Approval" class="text-danger"></span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success">Submit</button>
+                    <a href="/Document" class="btn btn-secondary">View All Documents</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
