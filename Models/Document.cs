@@ -23,10 +23,12 @@ namespace Management.Models
     public class Document
     {
         public int Id { get; set; }
+
         public string Department { get; set; }
         public DocumentTypeSchema DocumentType { get; set; }
         public string Employee { get; set; }
         public ApprovalSchema Approval { get; set; }
+        [Required]
         public int TrackingNumber { get; set; }
         public string DocumentDetails { get; set; }
         public string ReceivedBy { get; set; }

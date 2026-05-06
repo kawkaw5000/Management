@@ -2,12 +2,16 @@
 using Microsoft.AspNetCore.Mvc;
 using Management.Data;
 using Management.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Management;
 
 namespace Management.Controllers
 {
+    [Authorize]
     public class DocumentController : Controller
     {
         private readonly AppDbContext _context;
+
         public DocumentController(AppDbContext context)
         {
             _context = context;
@@ -16,13 +20,14 @@ namespace Management.Controllers
         // FORM PAGE
         public IActionResult Create()
         {
-             return View();
+            return View();
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Create(CreateDocumentViewModel document)
         {
             if (ModelState.IsValid)
-
             {
                 var newDocument = new Document
                 {
@@ -30,47 +35,64 @@ namespace Management.Controllers
                     DocumentType = document.DocumentType,
                     Employee = document.Employee,
                     Approval = document.Approval,
-                    TrackingNumber = 0,
                     DocumentDetails = "",
                     ReceivedBy = "",
                     Status = "",
-                    Remarks = "",
-
+                    Remarks = ""
                 };
+
                 _context.Documents.Add(newDocument);
                 _context.SaveChanges();
-                return RedirectToAction("Index");
+
+                newDocument.TrackingNumber = newDocument.Id;
+                _context.SaveChanges();
+                TempData["TrackingNumber"] = newDocument.TrackingNumber;
+
+                return RedirectToAction(nameof(Index));
             }
 
             return View(document);
         }
+
         // TABLE PAGE
         public IActionResult Index(string search)
         {
-            var documents = _context.Documents.AsQueryable();
+            var query = _context.Documents.AsQueryable();
 
             if (!string.IsNullOrEmpty(search))
             {
-                documents = documents.Where(d =>
-                    d.Department.Contains(search) ||
-                    d.Employee.Contains(search) ||
-                    d.Status.Contains(search) ||
-                    d.Remarks.Contains(search) ||
-                    d.DocumentDetails.Contains(search) ||
-                    d.ReceivedBy.Contains(search) ||
-                    d.DocumentType.ToString().Contains(search) ||
-                    d.Approval.ToString().Contains(search)
+                search = search.ToLower();
+
+              
+                query = query.Where(d =>
+                    d.TrackingNumber.ToString().Contains(search) ||
+                    (d.Department ?? "").ToLower().Contains(search) ||
+                    (d.Employee ?? "").ToLower().Contains(search) ||
+                    (d.Status ?? "").ToLower().Contains(search) ||
+                    (d.Remarks ?? "").ToLower().Contains(search) ||
+                    (d.DocumentDetails ?? "").ToLower().Contains(search) ||
+                    (d.ReceivedBy ?? "").ToLower().Contains(search)
                 );
+
+                var list = query.ToList();
+
+             
+                list = list.Where(d =>
+                    DocumentTypeConverter.ToText(d.DocumentType).ToLower().Contains(search) ||
+                    ApprovalConverter.ToText(d.Approval).ToLower().Contains(search) ||
+                    true 
+                ).ToList();
+
+                return View(list);
             }
 
-            return View(documents.ToList());
+            return View(query.ToList());
         }
 
         // EDIT PAGE
-
-        // GET
+        [Authorize(Roles = "admin")]
         [HttpGet("Document/Edit/{documentId:int}")]
-        public IActionResult Edit(int documentId) // /Documents/Edit/{DocumentId}
+        public IActionResult Edit(int documentId)
         {
             var doc = _context.Documents.FirstOrDefault(d => d.Id == documentId);
             if (doc == null) return NotFound();
@@ -92,8 +114,8 @@ namespace Management.Controllers
             return View(vm);
         }
 
-        //POST
         [HttpPost]
+        [Authorize(Roles = "admin")]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(DocumentEditVm vm)
         {
@@ -103,14 +125,12 @@ namespace Management.Controllers
             var doc = _context.Documents.FirstOrDefault(d => d.Id == vm.Id);
             if (doc == null) return NotFound();
 
-            // Required fields
             doc.Department = vm.Department;
             doc.DocumentType = vm.DocumentType;
             doc.Employee = vm.Employee;
             doc.Approval = vm.Approval;
             doc.TrackingNumber = vm.TrackingNumber;
 
-            // Optional fields
             doc.DocumentDetails = vm.DocumentDetails ?? "";
             doc.ReceivedBy = vm.ReceivedBy ?? "";
             doc.Status = vm.Status ?? "";
@@ -121,5 +141,27 @@ namespace Management.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpPost]
+        [Authorize(Roles = "admin")]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(int documentId)
+        {
+            var document = _context.Documents.Find(documentId);
+            if (document == null) return NotFound();
+
+            _context.Documents.Remove(document);
+            _context.SaveChanges();
+
+            return RedirectToAction(nameof(Index));
+        }
+        private int GenerateTrackingNumber()
+        {
+            if (!_context.Documents.Any())
+                return 1001;
+
+            return _context.Documents.Max(d => d.TrackingNumber) + 1;
+        }
+
     }
 }

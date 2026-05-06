@@ -1,0 +1,76 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card p-4 shadow-sm">
+
+        <h3 class="text-center mb-4">📝 Create Account</h3>
+
+        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">📧 Email</label>
+                <input asp-for="Input.Email" class="form-control" placeholder="Enter your email" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">🔑 Password</label>
+                <input asp-for="Input.Password" type="password" class="form-control" placeholder="Enter password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label">🔒 Confirm Password</label>
+                <input asp-for="Input.ConfirmPassword" type="password" class="form-control" placeholder="Confirm password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <!-- Button -->
+            <button type="submit" class="btn btn-primary w-100">a Register</button>
+
+            <!-- Link -->
+            <div class="text-center mt-3">
+                <small>
+                    Already have an account?
+                    <a asp-page="./Login">Login</a>
+                </small>
+            </div>
+
+        </form>
+
+        <!-- External Register -->
+        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+        {
+            <hr />
+            <div class="text-center">
+                <p>🔗 Register with:</p>
+                @foreach (var provider in Model.ExternalLogins!)
+                {
+                    <button type="submit"
+                            form="external-account"
+                            class="btn btn-outline-primary m-1"
+                            name="provider"
+                            value="@provider.Name">
+                        @provider.DisplayName
+                    </button>
+                }
+            </div>
+
+            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post"></form>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

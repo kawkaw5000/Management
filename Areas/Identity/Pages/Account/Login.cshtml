@@ -1,0 +1,74 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card p-4 shadow-sm">
+
+        <h3 class="text-center mb-4">🔐 Login</h3>
+
+        <form method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+       
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">📧 Email</label>
+                <input asp-for="Input.Email" class="form-control" placeholder="Enter your email" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+    
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">🔑 Password</label>
+                <input asp-for="Input.Password" type="password" class="form-control" placeholder="Enter your password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            
+            <div class="form-check mb-3">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <label class="form-check-label" asp-for="Input.RememberMe">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100"> Login</button>
+
+         
+            <div class="text-center mt-3">
+                <a asp-page="./ForgotPassword">Forgot Password?</a>
+                <br />
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create Account</a>
+            </div>
+
+        </form>
+
+  
+        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+        {
+            <hr />
+            <div class="text-center">
+                <p>🔗 Login with:</p>
+                @foreach (var provider in Model.ExternalLogins!)
+                {
+                    <button type="submit"
+                            form="external-login"
+                            class="btn btn-outline-primary m-1"
+                            name="provider"
+                            value="@provider.Name">
+                        @provider.DisplayName
+                    </button>
+                }
+            </div>
+
+            <form id="external-login" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post"></form>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

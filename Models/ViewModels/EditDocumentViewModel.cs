@@ -6,7 +6,7 @@ public class DocumentEditVm
     public int Id { get; set; }
 
     [Required]
-    public int TrackingNumber { get; set; } = 0;
+    public int TrackingNumber { get; set; }
 
     [Required]
     public string Department { get; set; }
